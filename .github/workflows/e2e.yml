@@ -24,6 +24,13 @@ jobs:
         with:
           fetch-depth: 0
       -
+        name: Set up Package Manager Guard
+        uses: safedep/pmg@v1
+        with:
+          server-mode: true
+          api-key: ${{ secrets.PMG_PUBLIC_REPOS_TOKEN }}
+          tenant-id: ${{ secrets.PMG_TENANT_ID }}
+      -
         name: Build image
         uses: docker/bake-action@v6
         with:
@@ -37,6 +44,10 @@ jobs:
         name: Tests
         run: |
           bash ./tests/push.sh 127.0.0.0
+      -
+        name: Enforce PMG policy
+        if: always()
+        run: pmg proxy stop --fail-on-violation
 
   run-e2e-test-s3-storage:
     runs-on: ubuntu-latest
@@ -47,6 +58,13 @@ jobs:
         with:
           fetch-depth: 0
       -
+        name: Set up Package Manager Guard
+        uses: safedep/pmg@v1
+        with:
+          server-mode: true
+          api-key: ${{ secrets.PMG_PUBLIC_REPOS_TOKEN }}
+          tenant-id: ${{ secrets.PMG_TENANT_ID }}
+      -
         name: Start E2E environment
         run: |
           make start-e2e-s3-env
@@ -55,3 +73,7 @@ jobs:
         run: |
           bash ./tests/push.sh 127.0.0.0
           make stop-e2e-s3-env
+      -
+        name: Enforce PMG policy
+        if: always()
+        run: pmg proxy stop --fail-on-violation

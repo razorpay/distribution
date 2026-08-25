@@ -16,6 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       -
+        name: Set up Package Manager Guard
+        uses: safedep/pmg@v1
+        with:
+          server-mode: true
+          api-key: ${{ secrets.PMG_PUBLIC_REPOS_TOKEN }}
+          tenant-id: ${{ secrets.PMG_TENANT_ID }}
+      -
         name: Build image
         uses: docker/bake-action@v6
         with:
@@ -49,3 +56,7 @@ jobs:
           name: oci-test-results-${{ github.sha }}
           path: out/
           if-no-files-found: error
+      -
+        name: Enforce PMG policy
+        if: always()
+        run: pmg proxy stop --fail-on-violation
